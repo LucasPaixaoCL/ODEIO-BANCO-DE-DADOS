@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Raiva SQL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Fira Code', monospace;
+            background-color: #0f172a;
+            color: #38bdf8;
+            overflow-x: hidden;
+        }
+
+        .terminal-cursor::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translate(1px, 1px) rotate(0deg);
+            }
+
+            10% {
+                transform: translate(-1px, -2px) rotate(-1deg);
+            }
+
+            20% {
+                transform: translate(-3px, 0px) rotate(1deg);
+            }
+
+            30% {
+                transform: translate(3px, 2px) rotate(0deg);
+            }
+
+            40% {
+                transform: translate(1px, -1px) rotate(1deg);
+            }
+
+            50% {
+                transform: translate(-1px, 2px) rotate(-1deg);
+            }
+
+            60% {
+                transform: translate(-3px, 1px) rotate(0deg);
+            }
+
+            70% {
+                transform: translate(3px, 1px) rotate(-1deg);
+            }
+
+            80% {
+                transform: translate(-1px, -1px) rotate(1deg);
+            }
+
+            90% {
+                transform: translate(1px, 2px) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(1px, -2px) rotate(-1deg);
+            }
+        }
+
+        .shake-element {
+            animation: shake 0.5s;
+            animation-iteration-count: 1;
+        }
+
+        .crt-overlay {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center justify-center p-4 relative">
+
+    <!-- CRT Effect Overlay -->
+    <div class="crt-overlay fixed inset-0 z-50 w-full h-full"></div>
+
+    <!-- Main Container -->
+    <div
+        class="w-full max-w-2xl bg-slate-900 border-2 border-slate-700 rounded-lg shadow-2xl shadow-blue-500/20 z-10 relative overflow-hidden">
+
+        <!-- Header -->
+        <div class="bg-slate-800 p-3 border-b border-slate-700 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            </div>
+            <h1 class="text-slate-300 font-bold text-sm md:text-base">SQL_Rage_Simulator_v1.0.exe</h1>
+            <div></div>
+        </div>
+
+        <!-- Output Display Area -->
+        <div id="display-area" class="h-64 p-6 overflow-y-auto text-lg md:text-xl text-green-400 leading-relaxed">
+            <p class="mb-2"><span class="text-blue-400">user@database:~$</span> <span class="terminal-cursor">Aguardando
+                    comando de frustração...</span></p>
+        </div>
+
+        <!-- Controls -->
+        <div class="bg-slate-800 p-6 border-t border-slate-700 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <button onclick="gerarXingamentoSQL()"
+                class="group relative px-6 py-3 font-bold text-white rounded-lg bg-blue-600 hover:bg-blue-500 active:translate-y-1 transition-all shadow-[0_4px_0_rgb(29,78,216)] active:shadow-none">
+                <i class="fas fa-bug mr-2"></i> Xingar o SQL
+                <span
+                    class="absolute inset-0 rounded-lg bg-white opacity-0 group-hover:opacity-10 transition-opacity"></span>
+            </button>
+
+            <button onclick="dropDatabasePanic()"
+                class="group relative px-6 py-3 font-bold text-white rounded-lg bg-red-600 hover:bg-red-500 active:translate-y-1 transition-all shadow-[0_4px_0_rgb(185,28,28)] active:shadow-none">
+                <i class="fas fa-bomb mr-2"></i> DELETE SEM WHERE
+                <span
+                    class="absolute inset-0 rounded-lg bg-white opacity-0 group-hover:opacity-10 transition-opacity"></span>
+            </button>
+
+            <button onclick="reclamarNormalizacao()"
+                class="group relative px-6 py-3 font-bold text-white rounded-lg bg-purple-600 hover:bg-purple-500 active:translate-y-1 transition-all shadow-[0_4px_0_rgb(126,34,206)] active:shadow-none">
+                <i class="fas fa-table mr-2"></i> Odiar Normalização
+                <span
+                    class="absolute inset-0 rounded-lg bg-white opacity-0 group-hover:opacity-10 transition-opacity"></span>
+            </button>
+
+            <button onclick="limparTerminal()"
+                class="group relative px-6 py-3 font-bold text-slate-900 rounded-lg bg-yellow-400 hover:bg-yellow-300 active:translate-y-1 transition-all shadow-[0_4px_0_rgb(202,138,4)] active:shadow-none">
+                <i class="fas fa-eraser mr-2"></i> CLS / Clear
+                <span
+                    class="absolute inset-0 rounded-lg bg-white opacity-0 group-hover:opacity-10 transition-opacity"></span>
+            </button>
+        </div>
+
+        <!-- StatusBar -->
+        <div class="bg-slate-900 p-2 text-xs text-slate-500 flex justify-between border-t border-slate-800">
+            <span>Status: Conexão Instável (Erro 500)</span>
+            <span>CPU: 100% (Loop Infinito)</span>
+        </div>
+    </div>
+
+    <!-- Modal de Erro Crítico -->
+    <div id="error-modal"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
+        <div
+            class="bg-slate-800 border-2 border-red-600 p-8 rounded-lg max-w-md text-center shadow-2xl transform scale-100 transition-transform">
+            <i class="fas fa-exclamation-triangle text-6xl text-red-500 mb-4 animate-pulse"></i>
+            <h2 class="text-2xl font-bold text-white mb-2">FATAL ERROR</h2>
+            <p class="text-slate-300 mb-6">Você deletou o banco de dados da produção. O professor está vindo...</p>
+            <button onclick="fecharModal()"
+                class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-500 font-bold">
+                Fazer ROLLBACK (Mentirinha)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display-area');
+        const modal = document.getElementById('error-modal');
+        const container = document.querySelector('.max-w-2xl');
+
+        const frasesSQL = [
+            "Erro: A coluna 'vontade_de_viver' não existe na tabela 'estudante'.",
+            "SELECT * FROM paciencia WHERE nivel > 0; (0 linhas afetadas)",
+            "Quem inventou a 3ª Forma Normal só queria ver o mundo arder.",
+            "A query rodou rápido... rápido demais. Certeza que deu erro.",
+            "JOIN sem índice é igual a esperar ônibus em feriado.",
+            "Meu diagrama ER parece um prato de espaguete.",
+            "Relacionamento N:N é a prova de que Deus nos abandonou.",
+            "Esqueci o ; no final. De novo.",
+            "Syntax Error near 'obvio' at line 1.",
+            "Esse banco de dados não é relacional, é emocionalmente instável."
+        ];
+
+        const frasesNormalizacao = [
+            "Transformando tudo em tabelas atômicas até sobrar apenas átomos de ódio.",
+            "Chave primária composta? Prefiro chave de braço.",
+            "Violou a integridade referencial e a minha integridade mental.",
+            "Dependência funcional transitiva... a única coisa transitiva aqui é minha dor de cabeça."
+        ];
+
+        function addLine(text, colorClass = 'text-green-400') {
+            // Remove o cursor antigo
+            const oldCursor = document.querySelector('.terminal-cursor');
+            if (oldCursor) oldCursor.classList.remove('terminal-cursor');
+
+            const p = document.createElement('p');
+            p.className = `mb-2 ${colorClass} font-bold`;
+            p.innerHTML = `<span class="text-blue-400 text-sm opacity-70">SQL></span> ${text} <span class="terminal-cursor"></span>`;
+
+            display.appendChild(p);
+            display.scrollTop = display.scrollHeight;
+        }
+
+        function gerarXingamentoSQL() {
+            const frase = frasesSQL[Math.floor(Math.random() * frasesSQL.length)];
+            addLine(frase, 'text-yellow-400');
+        }
+
+        function reclamarNormalizacao() {
+            const frase = frasesNormalizacao[Math.floor(Math.random() * frasesNormalizacao.length)];
+            addLine(frase, 'text-purple-400');
+        }
+
+        function dropDatabasePanic() {
+            container.classList.add('shake-element');
+            addLine("EXECUTING: DELETE FROM users;", 'text-red-500');
+
+            setTimeout(() => {
+                addLine("FATAL ERROR: Nenhum WHERE encontrado.", 'text-red-600');
+                container.classList.remove('shake-element');
+                modal.classList.remove('hidden');
+            }, 800);
+        }
+
+        function fecharModal() {
+            modal.classList.add('hidden');
+            addLine("ROLLBACK realizado com sucesso. Ufa.", 'text-blue-400');
+        }
+
+        function limparTerminal() {
+            display.innerHTML = '<p class="mb-2"><span class="text-blue-400">user@database:~$</span> <span class="terminal-cursor">Console limpo. A raiva continua.</span></p>';
+        }
+
+        // Easter egg ao pressionar teclas
+        document.addEventListener('keydown', function (event) {
+            if (event.key === "Enter") {
+                addLine("Comando não reconhecido. Tente estudar mais.", "text-slate-500");
+            }
+        });
+    </script>
+</body>
+
+</html>
